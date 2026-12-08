@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, renameSync, writeFileSync } from "node:fs";
 
 // One-Shot TypeScript Prompt Formula: a reusable formula an AI coding agent
 // can be handed to ship a clean, zero-bug TypeScript app in one pass.
@@ -21,4 +21,7 @@ if (
 ) {
   throw new Error("formula fails the 1-1000 char gate");
 }
-writeFileSync("/output/entry.txt", FORMULA, "utf8");
+// Write atomically via a temp file so a crash mid-write never leaves a
+// partial entry.txt behind.
+writeFileSync("/output/.entry.txt.tmp", FORMULA, "utf8");
+renameSync("/output/.entry.txt.tmp", "/output/entry.txt");
